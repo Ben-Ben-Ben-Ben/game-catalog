@@ -1,6 +1,5 @@
 import sqlite3
 from pathlib import Path #https://www.geeksforgeeks.org/python/check-if-a-file-exists-in-python/
-
 from error_window import ErrorWindow #TODO probably display error if database conenction isnt working
 
 CREATE_DATABASE = """
@@ -15,8 +14,8 @@ finished INTEGER CHECK (finished == 1 or finished == 0) DEFAULT 0 NOT NULL,
 platforms TEXT,
 Genre TEXT
 );"""
-INSERT_ROW = ""
-UPDATE_ROW = ""
+INSERT_ROW = "INSERT INTO game_data VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?);"
+UPDATE_ROW = "UPDATE game_data SET ?=? WHERE id=?"
 
 class PersistenceHandler:
     """
@@ -24,7 +23,7 @@ class PersistenceHandler:
     a database.
     """
 
-    # some static vars. we do not want this class to be instantiated
+    # some static vars. we do not want this class to be instantiated (singleton)
     _connection = None
     _cursor = None
 
@@ -57,18 +56,19 @@ class PersistenceHandler:
             PersistenceHandler._cursor.execute(CREATE_DATABASE)
 
     @staticmethod
-    def load_data(self, data_to_load: list[str]) -> list:
+    def load_data(data_to_load: list[str]) -> list:
         """
-        Loads some data from an SQL query. Returns the request result.
+        Loads data from the database. Returns the request result
         """
         pass
 
     @staticmethod
-    def save_row(update:bool, row: list):
-        """
-        Saves a row of data to the database. Inserts a row iff update is false,
-        otherwise updates an existing one
-        """
+    def update_row(row_id: str, attribute: str, new_value: str):
+        pass
+
+    @staticmethod
+    def save_row(data:dict[]):
+        """save a row of data"""
         pass
 
     @staticmethod
