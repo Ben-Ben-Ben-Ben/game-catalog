@@ -8,6 +8,18 @@ class View:
         self.root = root
 
     def start(self):
+        self.menu_frame = tk.Frame(self.root)
+        self.menu_frame.pack(side="left", fill="y")
+
+        self.add_button = tk.Button(self.menu_frame, text="Add")
+        self.add_button.pack(fill="x")
+
+        self.delete_button = tk.Button(self.menu_frame, text="Delete")
+        self.delete_button.pack(fill="x")
+
+        self.filter_button = tk.Button(self.menu_frame, text="Filter")
+        self.filter_button.pack(fill="x")
+        
         self.data_view = DataView(self.root)
         # place the widget in the window and allow it to expand horizontally and vertically
         self.data_view.pack(fill="both", expand=True)
