@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
+from popup_window import PopupWindow
 
 
 class View:
@@ -102,4 +103,17 @@ class DataView(ttk.Treeview):
         game_id = int(self.set(row_id, "Game ID"))
         
         if self.controller is not None:
-            self.controller.update_row(game_id, column_name, value)
+            popup = PopupWindow(self.master)
+            popup.title("Edit Cell")
+            
+            entry = tk.Entry(popup)
+            entry.insert(0, value)
+            popup.add_child_widget(entry, {"padx": 15, "pady": 10})
+            
+            def save_value():
+                new_value = entry.get()
+                self.controller.update_row(game_id, column_name, new_value)
+                popup.destroy()
+    
+            save_button = tk.Button(popup, text="Save", command=save_value)
+            popup.add_child_widget(save_button, {"pady": 5})
