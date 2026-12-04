@@ -1,3 +1,5 @@
+from error_window import ErrorWindow
+
 class Controller:
     """
     A class that facilitates the communication between the VIEW
@@ -39,19 +41,5 @@ class Controller:
         """
         filter each row in the database by using filter_func on the values
         in header. display the results in the view.
-        """
-        pass
-
-    def check_valid_string(self, string:str, regex:str) -> bool:
-        """
-        verifies string input using regex patterns. return true iff string matches regex.
-        otherwise, create an error window informing the user and return false
-        """
-        pass
-
-    def check_valid_integer(self, string:str, greater_than:int|None = None) -> bool:
-        """
-        verifies string is a valid integer, optionally greater than some number. return true iff
-        the string is valid. else, create an error window
         """
         pass
