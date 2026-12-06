@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path #https://www.geeksforgeeks.org/python/check-if-a-file-exists-in-python/
-from DataspaceConverter import DataSpaceConverter
+from DataspaceInfo import DataSpaceConverter
 
 
 # SQL constants
@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS game_data(
 game_id INTEGER PRIMARY KEY AUTOINCREMENT,
 title TEXT NOT NULL,
 rating INTEGER CHECK (rating >= 0 AND rating <= 100),
+review TEXT,
 first_played TEXT,
 playtime INTEGER CHECK (playtime >= 0),
 favorite INTEGER CHECK (favorite == 1 or favorite == 0) DEFAULT 0 NOT NULL,
@@ -16,7 +17,7 @@ finished INTEGER CHECK (finished == 1 or finished == 0) DEFAULT 0 NOT NULL,
 platform TEXT,
 genre TEXT
 );"""
-INSERT_ROW = "INSERT INTO game_data VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?);"
+INSERT_ROW = "INSERT INTO game_data VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?);"
 GET_ROWS = "SELECT * FROM game_data;"
 DELETE_ROW = "DELETE FROM game_data WHERE game_id=?;"
 UPDATE_ROW_BASE = "UPDATE game_data SET !COLNAME! = ? WHERE game_id= ? ;"
@@ -38,7 +39,7 @@ class PersistenceHandler:
     # some static vars. we do not want this class to be instantiated (singleton)
     _connection = None
     _cursor = None
-    _saved_err = ""
+    _saved_err = "An unknown error occurred. Please try relaunching the program."
 
     @staticmethod
     def _check_database_started() -> bool:
@@ -146,16 +147,16 @@ class PersistenceHandler:
         saved_attrs = []
         for attribute in DataSpaceConverter.get_database_list():
             value = to_save.get(attribute)
-            if value:
-                saved_attrs.append(value)
-            else:
-                saved_attrs.append(None)
+            saved_attrs.append(value)
+            # ^ lost ~30 mins of my life because at first i was checking if (value) which is false for 0. love python.
 
         # since the database list is in the exact order that we defined
         # our table, positional arguments are fine!
         # insert into the table, use an execute statement to prevent sql injection
+
         PersistenceHandler._cursor.execute(INSERT_ROW, tuple(saved_attrs))
         PersistenceHandler._connection.commit()
+        return True
 
     @staticmethod
     def delete_row(row_id: int) -> bool:
@@ -167,6 +168,7 @@ class PersistenceHandler:
 
         PersistenceHandler._cursor.execute(DELETE_ROW, (row_id,))
         PersistenceHandler._connection.commit()
+        return True
 
     @staticmethod
     def shut_down():

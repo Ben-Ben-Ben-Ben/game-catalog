@@ -1,64 +1,105 @@
 from datetime import date
-import re # from https://docs.python.org/3/library/re.html + csc207 knowledge!
+from DataspaceInfo import DataSpaceConverter
+
 
 class InputValidator:
     """
-    A class for validating the input strings of users.
+    A class for containing validation methods to deal with user inputted strings. Also
+    contains a method that maps header columns in the view to the method that should be
+    used to validate their input.
     """
     _err = "" # a string for keeping track of the last error that happened in conversion, if any
 
     @staticmethod
-    def _check_valid_string(string: str, regex: str) -> bool:
+    def header_to_validator(header: str):
         """
-        verifies string input using regex patterns. return true iff string matches regex.
-        otherwise, create an error window informing the user and return false.
-        INTERNAL USE ONLY! does not produce an error message.
+        returns a one paramater (value of the column) function associated with the header.
+
+        returns none if there is no validation function or we dont need to validate input for one of them
         """
-        match = re.search(regex, string)
-        if match:
-            return True
-        else:
-            return False
+        database_title = DataSpaceConverter.header_to_database(header)
+        if database_title not in DataSpaceConverter.get_database_list(): return None
+
+        # a bit ugly but ensures each column is checked appropraitely
+        if database_title in ("title",):
+            return InputValidator.check_non_null
+        elif database_title in ("rating",):
+            return lambda x: InputValidator.check_valid_integer(x, (0,100))
+        elif database_title in ("playtime"):
+            return lambda x: InputValidator.check_valid_integer(x, (0, None))
+        elif database_title in ("favorite", "finished"):
+            return InputValidator.check_valid_bool
+
+        return None
+
 
     @staticmethod
-    def check_valid_date(string: str) -> bool:
+    def check_valid_date(string: str) -> str | None:
         """
         checks if the inputted string is a valid date
         """
         # date.fromisoformat from https://stackoverflow.com/questions/16870663/how-do-i-validate-a-date-string-format-in-python
         # simple function to catch all instances of leap years, improper months, etc
+        if len(string) == 0: return string # empty string is valid for our intentions
         try:
             date.fromisoformat(string)
         except ValueError:
-            _err = f"Invalid date entered (not in form of YYYY-MM-DD) | {string}"
+            InputValidator._err = f"Invalid date entered (not in form of YYYY-MM-DD) | {string}"
             return False
 
         return True
 
 
     @staticmethod
-    def check_valid_integer(string: str, between: tuple[int, int | None] | None = None) -> bool:
+    def check_valid_integer(string: str, between_or_greater: tuple[int, int | None] | None = None) -> int | str | None:
         """
         verifies string is a valid integer, optionally greater than (or between) one (or two) numbers. return true iff
         the string is valid. else, create an error window
         """
+        if len(string) == 0: return string  # empty string is valid for our intentions
         try:
             convert = int(string)
         except ValueError:
-            _err = f"Invalid number entered | {string}"
-            # TODO: get the main window from the view and replace the none above
-            return False
+            InputValidator._err = f"Invalid number entered | {string}"
+            return None
 
-        if between:
-            if convert < between[0]:
-                _err = f"The number entered is too small | {convert}, minimum: {between[0]}"
-                return False
-            elif between[1] and convert > between[1]:
-                _err = f"The number entered is too small | {convert}, maximum: {between[1]}"
-                return False
+        if between_or_greater:
+            if convert < between_or_greater[0]:
+                InputValidator._err = f"The number entered is too small | {convert}, minimum: {between_or_greater[0]}"
+                return None
+            elif between_or_greater[1] and convert > between_or_greater[1]:
+                InputValidator._err = f"The number entered is too large | {convert}, maximum: {between_or_greater[1]}"
+                return None
 
-        return True
+        return convert
+
+    @staticmethod
+    def check_valid_bool(string: str) -> int | None:
+        """
+        checks if the given string is valid. converts to an
+        integer since postgress
+        """
+        if string in ("true", "yes", "1"):
+            return 1
+        elif string in ("false", "no", "0", ""):
+            return 0
+        InputValidator._err = f"Invalid true / false value entered | {string}"
+        return None
+
+    @staticmethod
+    def check_non_null(string: str) -> str | None:
+        InputValidator._err = f"Entry must be filled."
+        if len(string) <= 0:
+            return None
+        return string
 
     @staticmethod
     def get_err() -> str:
         return InputValidator._err
+
+    @staticmethod
+    def get_required_headers() -> list[str]:
+        """
+        returns a list of headers that can be null
+        """
+        return [DataSpaceConverter.database_to_header("title")]

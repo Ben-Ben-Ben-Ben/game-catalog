@@ -1,7 +1,8 @@
 class DataSpaceConverter:
     """
-    A class that permits conversion from the names of headers from the view
-    to the columns of the database (and vice-versa).
+    A class to get info about the columns in the database or the columns in the view.
+    Permits conversion from the names of headers from the view to the columns
+    of the database (and vice-versa).
 
     The names of the headers (or columns) in the gui layer contain extra words,
     spaces or capitals that are not present in the database representation.
@@ -10,7 +11,8 @@ class DataSpaceConverter:
     _database_to_header= {
         "game_id": "Game ID",
         "title": "Title",
-        "rating": "Rating",
+        "rating": "Rating (0-100)",
+        "review": "Text Review",
         "first_played": "Date First Played",
         "playtime": "Playtime (Hours)",
         "favorite": "Favorite",
