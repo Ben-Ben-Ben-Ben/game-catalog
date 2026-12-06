@@ -47,9 +47,23 @@ class DataView(ttk.Treeview):
         # configure our existing treeview
         self.configure(columns=self.column_name)
         
-        # loop through every column name and create a heading
+        # Define the starting width of each column
+        column_widths = {
+            "Game ID": 75,
+            "Title": 250,
+            "Rating": 75,
+            "Date First Played": 125,
+            "Playtime (Hours)": 125,
+            "Favorite": 75,
+            "Finished": 75,
+            "Owned on": 125,
+            "Genre": 125
+        }
+
+        # Create each heading and configure its width
         for column in self.column_name:
             self.heading(column, text=column)
+            self.column(column, width=column_widths.get(column, 100))
 
     def create_row(self, row: list[str]):
         # raises an exception if the user attempts to create a row with no existing headers.
