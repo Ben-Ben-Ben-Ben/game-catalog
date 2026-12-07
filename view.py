@@ -17,7 +17,7 @@ class View:
         self.menu_frame = tk.Frame(self.root)
         self.menu_frame.pack(side="left", fill="y", padx=(5,5))
 
-        info1 = tk.Label(self.menu_frame, text="Game Review Board")
+        info1 = tk.Label(self.menu_frame, text="Game Catalog")
         info1.pack(fill="x")
 
         info2 = tk.Label(self.menu_frame, text = "To update an entry:\n1. Select a row\n2. Click a value\n\n(Cannot edit IDs!)")
