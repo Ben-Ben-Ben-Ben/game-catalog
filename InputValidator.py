@@ -29,7 +29,7 @@ class InputValidator:
             return lambda x: InputValidator.check_valid_integer(x, (0, None))
         elif database_title in ("favorite", "finished"):
             return InputValidator.check_valid_bool
-        elif database_title in ("first_played"):
+        elif database_title in ("first_played",):
             return InputValidator.check_valid_date
 
         return None
@@ -49,7 +49,7 @@ class InputValidator:
             InputValidator._err = f"Invalid date entered. (Format: YYYY-MM-DD) | {string}"
             return None
 
-        return None
+        return string
 
 
     @staticmethod
@@ -90,8 +90,8 @@ class InputValidator:
 
     @staticmethod
     def check_non_null(string: str) -> str | None:
-        InputValidator._err = f"Entry must be filled."
         if len(string) <= 0:
+            InputValidator._err = f"Entry must be filled."
             return None
         return string
 

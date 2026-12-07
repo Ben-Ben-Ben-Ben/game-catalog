@@ -35,11 +35,24 @@ class DataDisplay(ttk.Treeview):
         # configure our existing treeview
         self.configure(columns=self.column_name)
 
-        # TODO store size of each column and set it
+        # Define the starting width of each column
+        column_widths = {
+            "Game ID": 75,
+            "Title": 250,
+            "Rating": 75,
+            "Date First Played": 125,
+            "Playtime (Hours)": 125,
+            "Review": 250,
+            "Favorite": 75,
+            "Finished": 75,
+            "Owned on": 125,
+            "Genre": 125
+        }
 
         # loop through every column name and create a heading
         for column in self.column_name:
             self.heading(column, text=column)
+            self.column(column, width=column_widths.get(column, 100))
 
     def row_exists(self, id: int) -> str | None:
         for row in self.rowlist:
@@ -57,6 +70,7 @@ class DataDisplay(ttk.Treeview):
         for row_id in self.rowlist:
             if self.item(row_id)["values"][0] == id:
                 self.delete(row_id)
+                self.rowlist.remove(row_id)
                 return
 
     def clear_all_rows(self):

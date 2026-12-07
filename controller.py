@@ -148,7 +148,7 @@ class Controller:
             saved_entries[header] = e
 
         # function for when the save button is pressed
-        def validateandclose():
+        def validateandsave():
             insert_id = self.highest_id + 1
             saved_err = "" # display EVERY error back to the user so they can fix all of them
 
@@ -184,7 +184,7 @@ class Controller:
 
             self.highest_id = insert_id
 
-        but = Button(window, text="Save", command=validateandclose)
+        but = Button(window, text="Save", command=validateandsave)
         window.add_child_widget(but, {"fill":"x"})
 
 
