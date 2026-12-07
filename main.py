@@ -9,7 +9,7 @@ from PersistenceHandler import PersistenceHandler
 root = Tk()
 
 root.geometry("700x500")
-root.title("Gui Application")
+root.title("Game Catalog")
 
 PersistenceHandler.initialize_database()
 c = Controller()
