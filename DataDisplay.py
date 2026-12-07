@@ -11,6 +11,7 @@ class DataDisplay(ttk.Treeview):
         self.rowlist = []
         self.column_name = None
         self.controller = None
+        self.view = None
 
         # scrollbar setup
         # these will be parented to the window first since we dont pack the dataview
@@ -53,19 +54,27 @@ class DataDisplay(ttk.Treeview):
         self.rowlist.append(item_id)
 
     def clear_row(self, id: int):
-        for row in self.rowlist:
-            if self.item(row)['values'][0] == id:
-                self.delete(row)
+        for row_id in self.rowlist:
+            if self.item(row_id)["values"][0] == id:
+                self.delete(row_id)
                 return
 
     def clear_all_rows(self):
         # iterates through each row in rowlist and clears it
-        for row in self.rowlist:
-            self.delete(row)
+        for row_id in self.rowlist:
+            self.delete(row_id)
         self.rowlist = []
 
-    def replace_row(self, id: str):
-        pass
+    def update_row(self, id: int, header: str, value: str):
+        for row_id in self.rowlist:
+            vals = list(self.item(row_id)["values"]) # need to convert to list
+            if vals[0] == id:
+                # since the columns always appear in the same order as in the dataspaceinfo,
+                # we can just get the index of the header in that list
+                vals[DataSpaceConverter.get_header_list().index(header)] = value
+                self.item(row_id, values=vals) # reinsert back into tree at same position
+                return
+
 
     def cell_clicked(self, event):
         # makes sure the user clicked a data cell
@@ -90,17 +99,4 @@ class DataDisplay(ttk.Treeview):
         game_id = int(self.set(row_id, "Game ID"))
 
         if self.controller is not None:
-            popup = PopupWindow(self.master)
-            popup.title("Edit Cell")
-
-            entry = tk.Entry(popup)
-            entry.insert(0, value)
-            popup.add_child_widget(entry, {"padx": 15, "pady": 10})
-
-            def save_value():
-                new_value = entry.get()
-                self.controller.update_row(game_id, column_name, new_value)
-                popup.destroy()
-
-            save_button = tk.Button(popup, text="Save", command=save_value)
-            popup.add_child_widget(save_button, {"pady": 5})
+            self.controller.update_row(self.view, game_id, value, column_name)

@@ -21,6 +21,7 @@ INSERT_ROW = "INSERT INTO game_data VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?);"
 GET_ROWS = "SELECT * FROM game_data;"
 DELETE_ROW = "DELETE FROM game_data WHERE game_id=?;"
 UPDATE_ROW_BASE = "UPDATE game_data SET !COLNAME! = ? WHERE game_id= ? ;"
+FILTER_ROW_BASE = "SELECT * FROM game_data WHERE !COLNAME! !SYMBOL! ? ;"
 # you can only set values with the .execute method. in this case
 # we check to see that the column name provided is valid
 # and then replace !COLNAME! with what we found
@@ -80,6 +81,29 @@ class PersistenceHandler:
         PersistenceHandler._cursor.execute(GET_ROWS)
         all_rows = PersistenceHandler._cursor.fetchall()
         return all_rows
+
+    @staticmethod
+    def filter_rows(header: str, symbol: str, new_value: str) -> list[tuple] | None:
+        """
+        returns all rows where header meets some criteria
+        """
+        if not PersistenceHandler._check_database_started(): return None
+
+        if symbol not in (">=", "=", "<="):
+            PersistenceHandler._saved_err = "Error: Invalid comparison symbol."
+            return None
+
+        db_attr = DataSpaceConverter.header_to_database(header)
+        if db_attr == "":
+            PersistenceHandler._saved_err = "Error: Invalid header provided."
+            return None
+
+        command = FILTER_ROW_BASE.replace("!COLNAME!", db_attr).replace("!SYMBOL!", symbol)
+        PersistenceHandler._cursor.execute(command, (new_value,))
+        filtered_rows = PersistenceHandler._cursor.fetchall()
+
+        return filtered_rows
+
 
     @staticmethod
     def update_row(row_id: int, header: str, new_value: str) -> bool:

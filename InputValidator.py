@@ -25,10 +25,12 @@ class InputValidator:
             return InputValidator.check_non_null
         elif database_title in ("rating",):
             return lambda x: InputValidator.check_valid_integer(x, (0,100))
-        elif database_title in ("playtime"):
+        elif database_title in ("playtime", "game_id"):
             return lambda x: InputValidator.check_valid_integer(x, (0, None))
         elif database_title in ("favorite", "finished"):
             return InputValidator.check_valid_bool
+        elif database_title in ("first_played"):
+            return InputValidator.check_valid_date
 
         return None
 
@@ -44,10 +46,10 @@ class InputValidator:
         try:
             date.fromisoformat(string)
         except ValueError:
-            InputValidator._err = f"Invalid date entered (not in form of YYYY-MM-DD) | {string}"
-            return False
+            InputValidator._err = f"Invalid date entered. (Format: YYYY-MM-DD) | {string}"
+            return None
 
-        return True
+        return None
 
 
     @staticmethod

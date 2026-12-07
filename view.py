@@ -11,11 +11,19 @@ class View:
     def __init__(self, root, controller: Controller):
         self.root = root
         self.controller = controller
+        self.data_view = DataDisplay(self.root)
+        self.data_view.view = self
 
         self.menu_frame = tk.Frame(self.root)
         self.menu_frame.pack(side="left", fill="y", padx=(5,5))
 
-        self.data_view = DataDisplay(self.root)
+        info1 = tk.Label(self.menu_frame, text="Game Review Board")
+        info1.pack(fill="x")
+
+        info2 = tk.Label(self.menu_frame, text = "To update an entry:\n1. Select a row\n2. Click a value\n\n(Cannot edit IDs!)")
+        info2.pack(fill="x")
+
+
         self.add_button = tk.Button(self.menu_frame, text="Add", command=lambda: self.controller.insert_row(self))
         self.add_button.pack(fill="x")
 

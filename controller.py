@@ -1,4 +1,5 @@
 from tkinter import Label, Button, Text, Entry, Frame
+from tkinter.ttk import Combobox
 
 from DataDisplay import DataDisplay
 # although i have tried to separate the controller and view as much as possible,
@@ -36,15 +37,42 @@ class Controller:
             if row[0] > self.highest_id:
                 self.highest_id = row[0]
 
-    def update_row(self, v: "View"): #row_id: int, header: str, value: str):
+    def update_row(self, v: "View", game_id: int, old: str, header: str): #row_id: int, header: str, value: str):
         """
         prompt the user to update the row. save the data to the database,
         and adjust view elements as necessary.
         """
         window = PopupWindow(v.root)
         window.title("Update Entry")
-
         dataview = v.get_dataview()
+
+        container = Frame(window)
+
+        info = Label(container, text=f"Enter a new value for {header}: ")
+        info.pack(side="left")
+
+        entry = Entry(container)
+        entry.insert(0, old)
+        entry.pack(side="left")
+
+        container.pack(fill="x")
+
+        def update_value():
+            new_value = entry.get()
+            if old == new_value: # dont waste compute power trying to update the same entry
+                return
+
+            new_value = InputValidator.header_to_validator(header)(new_value)
+            if new_value is None:
+                ErrorWindow(window, InputValidator.get_err())
+                return
+
+            dataview.update_row(game_id, header, new_value)
+            m.update_row(game_id,header, new_value)
+            window.destroy()
+
+        update_button = Button(window, text="Update", command=update_value)
+        update_button.pack()
 
 
     def delete_row(self, v): #row_id: int):
@@ -84,7 +112,6 @@ class Controller:
                 ErrorWindow(window, "Data Deletion Error: " + m.get_err())
                 return
             dataview.clear_row(id_num)
-            window.destroy()
 
         but = Button(window, text="Delete", command=deleteandclose)
         but.pack()
@@ -156,7 +183,6 @@ class Controller:
             dataview.create_row(value_list)
 
             self.highest_id = insert_id
-            window.destroy()
 
         but = Button(window, text="Save", command=validateandclose)
         window.add_child_widget(but, {"fill":"x"})
@@ -164,7 +190,69 @@ class Controller:
 
     def apply_filter(self, v): #header: str, filter_func):
         """
-        filter each row in the database by using filter_func on the values
-        in header. display the results in the view.
+        filter each row in the database.
         """
-        pass
+        window = PopupWindow(v.root)
+        window.title("Filter Entries")
+        dataview = v.get_dataview()
+
+        entries = { # technically not all entries (one combobox), but each has .get method()
+            "Header": None,
+            "Operation": None,
+            "Value": None
+        }
+
+        # display gui for each, add each entry to dict
+        for entry_type in entries.keys():
+            container = Frame(window)
+            info = Label(container, text=entry_type)
+            info.pack(side="left")
+
+            if entry_type == "Operation":
+                options = ("=",">=", "<=")
+                cb = Combobox(container, values=options, state="readonly",width=3)
+                cb.set(options[0])
+                cb.pack(side = "right")
+                entries[entry_type] = cb
+            else:
+                entry = Entry(container)
+                entry.pack(side="right")
+                entries[entry_type] = entry
+
+            container.pack(fill="x")
+
+        def filteranddisplay():
+            # here we validate inputs
+            header = entries["Header"].get()
+            if DataSpaceConverter.header_to_database(header) == "":
+                ErrorWindow(window, f"Invalid column name provided: {header}")
+                return
+
+            symbol = entries["Operation"].get()
+            if symbol not in (">=","=","<="): # should not ever break since we limit selection to a combobox but just in case
+                ErrorWindow(window, f"Invalid operation provided: {symbol}")
+                return
+
+            value = entries["Value"].get()
+            value = InputValidator.header_to_validator(header)(value)
+            if value is None:
+                ErrorWindow(window, f"Error: {InputValidator.get_err()}")
+                return
+
+            # send out a query and update rows accordingly
+            query = m.filter_rows(header, symbol, value)
+            dataview.clear_all_rows()
+            for row in query:
+                dataview.create_row(row)
+
+        def clearfilter():
+            query = m.load_data()
+            dataview.clear_all_rows()
+            for row in query:
+                dataview.create_row(row)
+
+        filter_button = Button(window, text="Filter", command=filteranddisplay)
+        filter_button.pack()
+
+        clear_button = Button(window, text="Clear Filter", command=clearfilter)
+        clear_button.pack()
