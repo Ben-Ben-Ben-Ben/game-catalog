@@ -205,7 +205,7 @@ class Controller:
         # display gui for each, add each entry to dict
         for entry_type in entries.keys():
             container = Frame(window)
-            info = Label(container, text=entry_type)
+            info = Label(container, text=entry_type + ": ")
             info.pack(side="left")
 
             if entry_type == "Operation":
